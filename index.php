@@ -17,15 +17,24 @@ require_once 'menu_logic.php';
 /* --- CSS VARIABLES & SYSTEM FONTS --- */
 :root {
     --bg: #f4f6f9;
-    --bg-primary: #f4f7f6;
     --bg-card: lightgray;
-    --body-bg: #cccccc;
     --text-main: #333333;
-    --accent: #0076ff;
     --border-color: #e0e0e0;
     --border: #a80329;
     --nav-bg: lightgray;
     --nav-text: #000000;
+    --nav-line: #333;
+}
+
+[data-theme="dark"] {
+    --bg: #333333;
+    --bg-card: #333333;
+    --text-main: #dddddd;
+    --border-color: #e0e0e0;
+    --border: #a80329;
+    --nav-bg: #333333;
+    --nav-text: #dddddd;
+    --nav-line: #ccc;
 }
 
 *, *::before, *::after {
@@ -88,7 +97,7 @@ body {
 .line {
     width: 100%;
     height: 4px;
-    background-color: #333;
+    background-color: var(--nav-line);
     border-radius: 2px;
     transition: all 0.3s ease-in-out;
 }
@@ -329,6 +338,43 @@ dialog::backdrop {
     margin-top: 15px;
 }
 
+/* Trennlinien im Menü passen sich im Dark Mode an */
+[data-theme="dark"] .nav-overlay .submenu-toggle,
+[data-theme="dark"] .nav-overlay .menu-heading {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .nav-overlay .submenu-toggle:hover,
+[data-theme="dark"] .nav-overlay a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .nav-overlay .has-children > ul {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* Fehler-Dialog im Dark Mode */
+[data-theme="dark"] dialog {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+/* Styling für den Theme-Button in der Top-Leiste */
+.theme-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: 5px 8px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.theme-btn:hover {
+    transform: scale(1.1);
+}
+
 </style>
 </head>
 <body>
@@ -347,11 +393,9 @@ dialog::backdrop {
         <div class="brand-title">Wilmie.de</div>
     </div>
     <div class="menu-right">
-        <button class="bookmark-btn" id="bookmarkBtn" aria-label="Seite bookmarken">
-            <svg viewBox="0 0 24 24">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-            </svg>
-        </button>
+      <button id="themeToggleBtn" class="theme-btn" type="button" title="Farbschema wechseln" aria-label="Dark Mode umschalten">
+        🌙
+      </button>
     </div>
 </div>
 
@@ -596,6 +640,10 @@ const insPage = (url) => {
 
     try {
       const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      iframeDoc.documentElement.setAttribute(
+        'data-theme',
+        document.documentElement.getAttribute('data-theme') || 'light'
+      );
 
       if (iframeDoc.title && iframeDoc.title.includes('404')) {
         triggerError("Seite nicht gefunden", `Die angeforderte Seite "${url}" existiert nicht.`);
@@ -718,6 +766,43 @@ function syncMenuState(url) {
       parentLi = parentLi.parentElement ? parentLi.parentElement.closest('.has-children') : null;
     }
   }
+}
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+/**
+ * Wendet das Theme auf Hauptseite und aktives iFrame an
+ */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('wilmie-theme', theme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  // Theme auch auf bereits geladenes iFrame übertragen (Same-Origin)
+  const iframe = document.querySelector('.portal-iframe');
+  if (iframe) {
+    try {
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      if (iframeDoc && iframeDoc.documentElement) {
+        iframeDoc.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  }
+}
+
+// Initiales Theme beim Start setzen (gespeicherter Wert oder System-Präferenz)
+const savedTheme = localStorage.getItem('wilmie-theme')
+  || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+
+// Klick auf den Umschalt-Button
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
 }
 
 </script>

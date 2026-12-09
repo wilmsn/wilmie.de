@@ -28,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $validCommands = [];
-            $dbUpdates     = [];
 
             foreach ($changes as $ch => $rawVal) {
                 $ch = (int)$ch;
@@ -52,7 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 $validCommands[] = "push $nodeId $ch $val";
-                $dbUpdates[]     = ['channel' => $ch, 'value' => $val];
             }
 
             $fp = @fsockopen($telnetHost, $telnetPort, $errno, $errstr, 3);
@@ -71,12 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 usleep(50000);
             }
             fclose($fp);
-
-            $now = time();
-            $upd = $pdo->prepare("UPDATE `node_configdata` SET value = ?, utime = ? WHERE node_id = ? AND channel = ?");
-            foreach ($dbUpdates as $u) {
-                $upd->execute([$u['value'], $now, $nodeId, $u['channel']]);
-            }
 
             echo json_encode([
                 'status'  => 'ok',
@@ -222,6 +214,25 @@ foreach ($cfgRows as $r) {
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
         }
         .dirty-badge { font-size: 0.9rem; font-weight: 600; color: #b45309; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .node-tile,
+    :root:not([data-theme="light"]) .node-card { background: var(--card); }
+    :root:not([data-theme="light"]) .node-tile.active { background: #1e3a8a; }
+    :root:not([data-theme="light"]) .node-icon,
+    :root:not([data-theme="light"]) .node-header,
+    :root:not([data-theme="light"]) .node-footer { background: #162032; color: var(--text); }
+    :root:not([data-theme="light"]) .cfg-row.is-dirty { background: #422006; }
+    :root:not([data-theme="light"]) .cfg-input.is-dirty { background: #451a03; border-color: #f59e0b; }
+}
+:root[data-theme="dark"] .node-tile,
+:root[data-theme="dark"] .node-card { background: var(--card); }
+:root[data-theme="dark"] .node-tile.active { background: #1e3a8a; }
+:root[data-theme="dark"] .node-icon,
+:root[data-theme="dark"] .node-header,
+:root[data-theme="dark"] .node-footer { background: #162032; color: var(--text); }
+:root[data-theme="dark"] .cfg-row.is-dirty { background: #422006; }
+:root[data-theme="dark"] .cfg-input.is-dirty { background: #451a03; border-color: #f59e0b; }
+
     </style>
 </head>
 <body>
@@ -428,14 +439,19 @@ async function pushNodeConfig(nid) {
         const json = await res.json();
         if (!res.ok) throw new Error(json.message);
 
-        for (const inp of inputs) {
+/*        for (const inp of inputs) {
             const val = parseFloat(inp.value.trim().replace(',', '.'));
             inp.value = val;
             inp.dataset.orig = String(val);
             inp.classList.remove('is-dirty');
             document.getElementById(`row_${nid}_${inp.dataset.ch}`).classList.remove('is-dirty');
         }
-        updateNodeStatus(nid);
+        updateNodeStatus(nid); */
+
+        document.getElementById('status_' + nid).textContent =
+            `${inputs.length} Änderung(en) an rf24hub gesendet – warte auf Bestätigung vom Node (↻ Aktualisieren zum Prüfen)`;
+        showToast(json.message + ' (warte auf Node)', true);
+
         showToast(json.message, true);
     } catch (err) {
         alert(err.message);

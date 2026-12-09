@@ -9,6 +9,86 @@
     --border: #cbd5e1;
 }
 
+/* === DARK MODE (Automatisch per System oder manuell über data-theme="dark") === */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+}
+
+/* Anpassungen für Elemente mit festen hellen Hintergründen im Dark Mode */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body { background: var(--bg); color: var(--text); }
+    :root:not([data-theme="light"]) th { background: #1e293b; color: var(--text); border-bottom-color: var(--border); }
+    :root:not([data-theme="light"]) tr:hover td { background: #263349; }
+    :root:not([data-theme="light"]) input,
+    :root:not([data-theme="light"]) select,
+    :root:not([data-theme="light"]) textarea {
+        background: #0f172a; color: var(--text); border-color: var(--border);
+    }
+    :root:not([data-theme="light"]) input[readonly],
+    :root:not([data-theme="light"]) select:disabled {
+        background: #1e293b; color: var(--muted);
+    }
+    :root:not([data-theme="light"]) .modal-header,
+    :root:not([data-theme="light"]) .modal-footer {
+        background: #162032; border-color: var(--border);
+    }
+    :root:not([data-theme="light"]) .btn-ghost {
+        background: #1e293b; color: var(--text); border-color: var(--border);
+    }
+    :root:not([data-theme="light"]) .btn-ghost:hover { background: #334155; }
+    :root:not([data-theme="light"]) tr.row-alert td {
+        background-color: #450a0a !important; color: #fecaca;
+    }
+    :root:not([data-theme="light"]) tr.row-alert:hover td {
+        background-color: #7f1d1d !important;
+    }
+}
+
+:root[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+:root[data-theme="dark"] th { background: #1e293b; color: var(--text); border-bottom-color: var(--border); }
+:root[data-theme="dark"] tr:hover td { background: #263349; }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    background: #0f172a; color: var(--text); border-color: var(--border);
+}
+:root[data-theme="dark"] input[readonly],
+:root[data-theme="dark"] select:disabled {
+    background: #1e293b; color: var(--muted);
+}
+:root[data-theme="dark"] .modal-header,
+:root[data-theme="dark"] .modal-footer {
+    background: #162032; border-color: var(--border);
+}
+:root[data-theme="dark"] .btn-ghost {
+    background: #1e293b; color: var(--text); border-color: var(--border);
+}
+:root[data-theme="dark"] .btn-ghost:hover { background: #334155; }
+:root[data-theme="dark"] tr.row-alert td {
+    background-color: #450a0a !important; color: #fecaca;
+}
+:root[data-theme="dark"] tr.row-alert:hover td {
+    background-color: #7f1d1d !important;
+}
+
 * {
     box-sizing: border-box;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

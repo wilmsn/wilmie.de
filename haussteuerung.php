@@ -32,8 +32,7 @@
   --room-border: #a80329;
 }
 
-@media (prefers-color-scheme: dark) {
-:root {
+:root[data-theme="dark"] {
   --bg: #0f172a;
   --card-bg: #1e293b;
   --text: #f8fafc;
@@ -53,7 +52,6 @@
   --room-label-bg: #111111;
   --room-label-text: #e3e3e3;
   --room-border: #a80329;
-}
 }
 
 body {

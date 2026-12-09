@@ -99,7 +99,7 @@ Alle Dateien liegen im Projektverzeichnis `/data/projekte/webserver/www_8088/t1/
     ```text
     push <node_id> <channel> <value>
     ```
-  * Aktualisiert anschließend `value` und `utime` in der Tabelle `node_configdata`.
+  * Die Aktualisierung von `value` und `utime` in der Tabelle `node_configdata` erfolgt durch den Node über das Backend, den RF24HUb.
 
 ---
 

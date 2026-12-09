@@ -206,6 +206,20 @@ foreach ($sensors as $s) {
     max-height: 90vh;
     overflow-y: auto;
 }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .node-card,
+    :root:not([data-theme="light"]) .canvas-box { background: var(--card); }
+    :root:not([data-theme="light"]) .node-header,
+    :root:not([data-theme="light"]) .date-filter-bar,
+    :root:not([data-theme="light"]) .chart-stats { background: #162032; color: var(--text); }
+    :root:not([data-theme="light"]) .sensor-row:hover { background: #263349; }
+}
+:root[data-theme="dark"] .node-card,
+:root[data-theme="dark"] .canvas-box { background: var(--card); }
+:root[data-theme="dark"] .node-header,
+:root[data-theme="dark"] .date-filter-bar,
+:root[data-theme="dark"] .chart-stats { background: #162032; color: var(--text); }
+:root[data-theme="dark"] .sensor-row:hover { background: #263349; }
 
     </style>
 </head>
